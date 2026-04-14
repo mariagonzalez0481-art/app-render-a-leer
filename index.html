@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Aventuras de Letras - Usabilidad Máxima</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #f97316;
+            --success: #22c55e;
+            --danger: #ef4444;
+        }
+
+        /* Base estable para scroll */
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            background: #0f172a;
+        }
+
+        body { 
+            font-family: 'Quicksand', sans-serif; 
+            display: flex;
+            justify-content: center;
+        }
+        
+        #app-viewport {
+            width: 100%;
+            max-width: 500px;
+            height: 100%;
+            background: white;
+            position: relative;
+            overflow: hidden; /* El scroll lo manejan las pantallas */
+        }
+
+        .screen { 
+            width: 100%;
+            height: 100%;
+            overflow-y: scroll; /* Forzar scrollbar para indicar usabilidad */
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            background: white;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .hidden { display: none !important; }
+
+        /* Botones Prioritarios: Grandes y fáciles de tocar */
+        .btn-game {
+            width: 100%;
+            min-height: 80px; 
+            margin-bottom: 12px;
+            border-radius: 16px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            border: none;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+        }
+        .btn-game:active { transform: translateY(2px); box-shadow: none; }
+        
+        .btn-orange { background: var(--secondary); color: white; border-bottom: 6px solid #c2410c; }
+        .btn-blue { background: var(--primary); color: white; border-bottom: 6px solid #1e40af; }
+        .btn-green { background: var(--success); color: white; border-bottom: 6px solid #166534; }
+        .btn-choice { background: #f8fafc; color: #1e293b; border: 3px solid #e2e8f0; border-bottom: 6px solid #cbd5e1; }
+
+        /* Personajes en Lista */
+        .pet-card {
+            border: 3px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 12px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .pet-card.active {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+
+        /* Cabecera compacta para ahorrar espacio vertical */
+        .header-ui {
+            background: white;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            border-bottom: 2px solid #f1f5f9;
+            flex-shrink: 0;
+        }
+
+        /* Animaciones mínimas para no distraer */
+        .bouncy { animation: bounce 2s infinite; display: inline-block; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+        /* Contenedor de seguridad al final */
+        .safe-bottom {
+            padding-bottom: 100px;
+            width: 100%;
+            flex-shrink: 0;
+        }
+
+        #modal-win {
+            position: absolute;
+            inset: 0; 
+            background: rgba(15, 23, 42, 0.9);
+            z-index: 100; display: flex; align-items: center; justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 400px;
+            border-radius: 2rem;
+            padding: 24px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app-viewport">
+        <!-- INICIO -->
+        <div id="screen-home" class="screen items-center">
+            <div class="mt-12 text-center">
+                <div class="text-8xl mb-4">🐱</div>
+                <h1 class="text-4xl font-black text-blue-600 mb-2">Letras</h1>
+                <p class="text-slate-400 font-bold mb-12">¡Vamos a jugar!</p>
+            </div>
+            <button onclick="nav('screen-select')" class="btn-game btn-orange text-3xl">JUGAR</button>
+            <div class="safe-bottom"></div>
+        </div>
+
+        <!-- SELECCIÓN -->
+        <div id="screen-select" class="screen">
+            <h2 class="text-2xl font-black mb-6 text-center">Elige un amigo:</h2>
+            <div onclick="selectPet('🐲', 'Dino', this)" class="pet-card">
+                <span class="text-5xl">🐲</span>
+                <div><p class="font-bold">Dino</p><p class="text-xs">¡Sabe mucho!</p></div>
+            </div>
+            <div onclick="selectPet('🐱', 'Mía', this)" class="pet-card">
+                <span class="text-5xl">🐱</span>
+                <div><p class="font-bold">Mía</p><p class="text-xs">¡Es rápida!</p></div>
+            </div>
+            <div onclick="selectPet('🐊', 'Coco', this)" class="pet-card">
+                <span class="text-5xl">🐊</span>
+                <div><p class="font-bold">Coco</p><p class="text-xs">¡Muy divertido!</p></div>
+            </div>
+            <div class="mt-4">
+                <button id="btn-go-map" onclick="nav('screen-map')" class="btn-game btn-blue opacity-30 pointer-events-none">CONTINUAR</button>
+            </div>
+            <div class="safe-bottom"></div>
+        </div>
+
+        <!-- MAPA -->
+        <div id="screen-map" class="screen">
+            <div class="header-ui flex justify-between items-center">
+                <div class="text-xl font-black">⭐ <span id="stars-total">0</span></div>
+                <div id="map-pet-icon" class="text-3xl">🐲</div>
+            </div>
+            <h3 class="font-bold text-slate-400 mb-4">NIVELES:</h3>
+            <div id="levels-list" class="space-y-3"></div>
+            <div class="safe-bottom"></div>
+        </div>
+
+        <!-- JUEGO -->
+        <div id="screen-game" class="screen">
+            <div class="header-ui">
+                <div class="flex items-center gap-3">
+                    <div class="flex-1 h-3 bg-slate-100 rounded-full border overflow-hidden">
+                        <div id="game-bar" class="h-full bg-green-500 w-0 transition-all"></div>
+                    </div>
+                    <div id="game-pet-icon" class="text-2xl">🐲</div>
+                </div>
+            </div>
+            <div id="game-arena">
+                <!-- Inyectado por JS -->
+            </div>
+            <div class="safe-bottom"></div>
+        </div>
+
+        <!-- MODAL -->
+        <div id="modal-win" class="hidden">
+            <div class="modal-content">
+                <div id="win-pet-icon" class="text-7xl mb-2">🐲</div>
+                <h2 class="text-3xl font-black text-blue-600 mb-6">¡MUY BIEN!</h2>
+                <button onclick="nextStep()" class="btn-game btn-green text-2xl">SIGUIENTE</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const CONTENT = [
+            { id: 0, title: "NIVEL 1", subtitle: "Las Vocales", icon: "🅰️", questions: [
+                { q: "¿Con qué empieza?", h: "🐻", w: "OSO", o: ["O", "A", "E"], c: "O" },
+                { q: "Busca la letra A", h: "🍎", w: "MANZANA", o: ["I", "A", "U"], c: "A" },
+                { q: "¿Qué letra ves?", h: "🐘", w: "ELEFANTE", o: ["E", "O", "I"], c: "E" },
+                { q: "Toca la letra I", h: "🍦", w: "IGLÚ", o: ["U", "I", "A"], c: "I" },
+                { q: "Busca la vocal U", h: "🍇", w: "UVAS", o: ["A", "U", "O"], c: "U" }
+            ]},
+            { id: 1, title: "NIVEL 2", subtitle: "Letra M", icon: "Ⓜ️", questions: [
+                { q: "Busca la MA", h: "✋", w: "MANO", o: ["ME", "MA", "MO"], c: "MA" },
+                { q: "Busca la ME", h: "🪑", w: "MESA", o: ["MI", "ME", "MA"], c: "ME" },
+                { q: "Busca la MI", h: "🍯", w: "MIEL", o: ["MO", "MA", "MI"], c: "MI" },
+                { q: "Busca la MO", h: "🐒", w: "MONO", o: ["MU", "MO", "ME"], c: "MO" },
+                { q: "Busca la MU", h: "🦷", w: "MUELA", o: ["MA", "MU", "MI"], c: "MU" }
+            ]},
+            { id: 2, title: "NIVEL 3", subtitle: "Letra P", icon: "🅿️", questions: [
+                { q: "Busca la PA", h: "🍞", w: "PAN", o: ["PA", "PE", "PU"], c: "PA" },
+                { q: "Busca la PE", h: "🍐", w: "PERA", o: ["PI", "PE", "PA"], c: "PE" },
+                { q: "Busca la PI", h: "🍍", w: "PIÑA", o: ["PA", "PO", "PI"], c: "PI" },
+                { q: "Busca la PO", h: "🍗", w: "POLLO", o: ["PO", "PU", "PA"], c: "PO" },
+                { q: "Busca la PU", h: "🚪", w: "PUERTA", o: ["PU", "PA", "PO"], c: "PU" }
+            ]}
+        ];
+
+        let state = { pet: '🐲', stars: 0, curLvl: 0, curStep: 0 };
+
+        function nav(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+            const target = document.getElementById(id);
+            target.classList.remove('hidden');
+            target.scrollTop = 0;
+            if (id === 'screen-map') renderMap();
+        }
+
+        function selectPet(emoji, name, el) {
+            state.pet = emoji;
+            document.querySelectorAll('.pet-card').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('btn-go-map').classList.remove('opacity-30', 'pointer-events-none');
+            document.querySelectorAll('#map-pet-icon, #game-pet-icon, #win-pet-icon').forEach(i => i.innerText = emoji);
+        }
+
+        function renderMap() {
+            const container = document.getElementById('levels-list');
+            container.innerHTML = '';
+            CONTENT.forEach((lvl, idx) => {
+                const isLocked = state.stars < (idx * 5);
+                const btn = document.createElement('button');
+                btn.className = `btn-game ${isLocked ? 'btn-choice opacity-50' : 'btn-blue'}`;
+                btn.innerHTML = `<span>${isLocked ? '🔒' : lvl.icon} ${lvl.subtitle}</span>`;
+                if(!isLocked) btn.onclick = () => initLvl(idx);
+                container.appendChild(btn);
+            });
+            document.getElementById('stars-total').innerText = state.stars;
+        }
+
+        function initLvl(idx) {
+            state.curLvl = idx;
+            state.curStep = 0;
+            nav('screen-game');
+            renderQ();
+        }
+
+        function renderQ() {
+            const data = CONTENT[state.curLvl].questions[state.curStep];
+            const arena = document.getElementById('game-arena');
+            arena.innerHTML = `
+                <div class="text-center">
+                    <h2 class="text-xl font-black mb-2">${data.q}</h2>
+                    <div class="text-8xl mb-2 bouncy">${data.h}</div>
+                    <div class="text-xl font-black text-blue-600 mb-6 bg-blue-50 py-1 rounded-xl">${data.w}</div>
+                    <div class="space-y-3">
+                        ${data.o.map(opt => `<button onclick="check('${opt}', this)" class="btn-game btn-choice">${opt}</button>`).join('')}
+                    </div>
+                </div>
+            `;
+            document.getElementById('game-bar').style.width = (state.curStep / 5 * 100) + "%";
+        }
+
+        function check(val, btn) {
+            if (val === CONTENT[state.curLvl].questions[state.curStep].c) {
+                btn.classList.replace('btn-choice', 'btn-green');
+                setTimeout(() => document.getElementById('modal-win').classList.remove('hidden'), 300);
+            } else {
+                btn.style.borderColor = 'red';
+                setTimeout(() => btn.style.borderColor = '', 500);
+            }
+        }
+
+        function nextStep() {
+            document.getElementById('modal-win').classList.add('hidden');
+            state.curStep++;
+            state.stars++;
+            if(state.curStep >= 5) nav('screen-map');
+            else { renderQ(); document.getElementById('screen-game').scrollTop = 0; }
+        }
+
+        window.onload = () => nav('screen-home');
+    </script>
+</body>
+</html>
